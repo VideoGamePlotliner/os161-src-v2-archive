@@ -1,0 +1,47 @@
+/* A CSS file for `mips.md` */
+
+/* This file was created on 12 Oct 2025. */
+
+p.mips_table {
+    overflow-x: scroll;
+    border: thin solid rgba(128, 128, 128, 0.25);
+}
+
+p.mips_table th {
+    min-width: 3ex;
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: center;
+}
+
+p.mips_table td {
+    min-width: 3ex;
+}
+
+td.td_red__ {
+    background-color: rgba(255, 0, 0, 0.25);
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: center;
+}
+
+td.td_green {
+    background-color: rgba(0, 255, 0, 0.25);
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: center;
+}
+
+td.td_blue_ {
+    background-color: rgba(0, 0, 255, 0.25);
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: center;
+}
+
+td.td_gray_ {
+    background-color: rgba(128, 128, 128, 0.25);
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: center;
+}
+
+td.td_bits_ {
+    border: thin solid rgba(128, 128, 128, 0.25);
+    text-align: left;
+}

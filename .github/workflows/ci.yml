@@ -1,0 +1,237 @@
+# This file was created on 15 Oct 2025.
+
+# Based on https://github.com/actions/starter-workflows/blob/58e7cd05f5fafcdf73c5efd768127bc8522cfd98/ci/c-cpp.yml
+
+name: C/C++ CI
+
+on: push
+
+jobs:
+  build-all:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: General initialization
+      run: |
+        sudo apt install libgmp-dev libmpfr-dev libmpc-dev g++ bmake
+        mkdir -pv buildgcc
+        mkdir -pv ~/os161
+        mkdir -pv ~/os161/toolbuild
+        mkdir -pv ~/os161/tools
+        mkdir -pv ~/os161/tools/bin
+
+
+
+    - name: binutils-2.24+os161-2.1
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        find . -name '*.info' | xargs touch
+        touch intl/plural.c
+        ./configure --nfp --disable-werror --target=mips-harvard-os161 --prefix=$HOME/os161/tools
+        make
+        make install
+      working-directory: binutils-2.24+os161-2.1
+
+
+
+    - name: gcc-4.8.3+os161-2.1
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        find . -name '*.info' | xargs touch
+        touch intl/plural.c
+      working-directory: gcc-4.8.3+os161-2.1
+
+
+
+    - name: buildgcc
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        ../gcc-4.8.3+os161-2.1/configure --enable-languages=c,lto --nfp --disable-shared --disable-threads --disable-libmudflap --disable-libssp --disable-libstdcxx --disable-nls --target=mips-harvard-os161 --prefix=$HOME/os161/tools LDFLAGS=-fPIC
+        gmake
+        gmake install
+      working-directory: buildgcc
+
+
+
+    - name: os161-base-2.0.3
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        ./configure --ostree=$HOME/os161/root
+        bmake
+        bmake install
+      working-directory: os161-base-2.0.3
+
+
+
+    - name: os161-base-2.0.3/kern/conf
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        ./config DUMBVM
+        ./config DUMBVM-HANGMAN
+        ./config DUMBVM-OPT
+        ./config GENERIC
+        ./config GENERIC-HANGMAN
+        ./config GENERIC-OPT
+      working-directory: os161-base-2.0.3/kern/conf
+
+
+
+    - name: sys161-2.0.8
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        ./configure --prefix=$HOME/os161/tools mipseb
+        make
+        make install
+      working-directory: sys161-2.0.8
+
+
+
+    - name: Copy sys161.conf
+      run: |
+        cp -Tv sys161-2.0.8/sys161.conf.sample ~/os161/root/sys161.conf
+
+
+
+    - name: disk161
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        cd ~/os161/root
+        disk161 create -f LHD0.img 3992k
+        disk161 create -f LHD1.img 3992k
+
+
+
+    - name: os161-base-2.0.3/kern/compile/DUMBVM
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        bmake depend
+        bmake
+        bmake install
+        cd ~/os161/root
+        sys161 -X kernel q
+        sys161 -X kernel 'sy1;q'
+        sys161 -X kernel 'sy2;q'
+        sys161 -X kernel 'sy3;q'
+        sys161 -X kernel 'sy4;q'
+        sys161 -X kernel 'tt4 pass;q'
+        sys161 -X kernel 'p bin/true;q'
+        sys161 -X kernel 'p testbin/add 1 2;q'
+        sys161 -X kernel 'p testbin/argtest foo bars;q'
+        sys161 -X kernel 'p testbin/palin;q'
+      working-directory: os161-base-2.0.3/kern/compile/DUMBVM
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
+
+
+
+    - name: os161-base-2.0.3/kern/compile/DUMBVM-HANGMAN
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        bmake depend
+        bmake
+        bmake install
+        cd ~/os161/root
+        sys161 -X kernel q
+        sys161 -X kernel 'sy1;q'
+        sys161 -X kernel 'sy2;q'
+        sys161 -X kernel 'sy3;q'
+        sys161 -X kernel 'sy4;q'
+        sys161 -X kernel 'tt4 pass;q'
+        sys161 -X kernel 'p bin/true;q'
+        sys161 -X kernel 'p testbin/add 1 2;q'
+        sys161 -X kernel 'p testbin/argtest foo bars;q'
+        sys161 -X kernel 'p testbin/palin;q'
+      working-directory: os161-base-2.0.3/kern/compile/DUMBVM-HANGMAN
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
+
+
+
+    - name: os161-base-2.0.3/kern/compile/DUMBVM-OPT
+      run: |
+        PATH=~/os161/tools/bin:$PATH
+        bmake depend
+        bmake
+        bmake install
+        cd ~/os161/root
+        sys161 -X kernel q
+        sys161 -X kernel 'sy1;q'
+        sys161 -X kernel 'sy2;q'
+        sys161 -X kernel 'sy3;q'
+        sys161 -X kernel 'sy4;q'
+        sys161 -X kernel 'tt4 pass;q'
+        sys161 -X kernel 'p bin/true;q'
+        sys161 -X kernel 'p testbin/add 1 2;q'
+        sys161 -X kernel 'p testbin/argtest foo bars;q'
+        sys161 -X kernel 'p testbin/palin;q'
+      working-directory: os161-base-2.0.3/kern/compile/DUMBVM-OPT
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
+
+
+
+# Uncomment this block when you finish the VM assignment.
+    # - name: os161-base-2.0.3/kern/compile/GENERIC
+    #   run: |
+    #     PATH=~/os161/tools/bin:$PATH
+    #     bmake depend
+    #     bmake
+    #     bmake install
+    #     cd ~/os161/root
+    #     sys161 -X kernel q
+    #     sys161 -X kernel 'sy1;q'
+    #     sys161 -X kernel 'sy2;q'
+    #     sys161 -X kernel 'sy3;q'
+    #     sys161 -X kernel 'sy4;q'
+    #     sys161 -X kernel 'tt4 pass;q'
+    #     sys161 -X kernel 'p bin/true;q'
+    #     sys161 -X kernel 'p testbin/add 1 2;q'
+    #     sys161 -X kernel 'p testbin/argtest foo bars;q'
+    #     sys161 -X kernel 'p testbin/palin;q'
+    #   working-directory: os161-base-2.0.3/kern/compile/GENERIC
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
+
+
+
+# Uncomment this block when you finish the VM assignment.
+    # - name: os161-base-2.0.3/kern/compile/GENERIC-HANGMAN
+    #   run: |
+    #     PATH=~/os161/tools/bin:$PATH
+    #     bmake depend
+    #     bmake
+    #     bmake install
+    #     cd ~/os161/root
+    #     sys161 -X kernel q
+    #     sys161 -X kernel 'sy1;q'
+    #     sys161 -X kernel 'sy2;q'
+    #     sys161 -X kernel 'sy3;q'
+    #     sys161 -X kernel 'sy4;q'
+    #     sys161 -X kernel 'tt4 pass;q'
+    #     sys161 -X kernel 'p bin/true;q'
+    #     sys161 -X kernel 'p testbin/add 1 2;q'
+    #     sys161 -X kernel 'p testbin/argtest foo bars;q'
+    #     sys161 -X kernel 'p testbin/palin;q'
+    #   working-directory: os161-base-2.0.3/kern/compile/GENERIC-HANGMAN
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
+
+
+
+# Uncomment this block when you finish the VM assignment.
+    # - name: os161-base-2.0.3/kern/compile/GENERIC-OPT
+    #   run: |
+    #     PATH=~/os161/tools/bin:$PATH
+    #     bmake depend
+    #     bmake
+    #     bmake install
+    #     cd ~/os161/root
+    #     sys161 -X kernel q
+    #     sys161 -X kernel 'sy1;q'
+    #     sys161 -X kernel 'sy2;q'
+    #     sys161 -X kernel 'sy3;q'
+    #     sys161 -X kernel 'sy4;q'
+    #     sys161 -X kernel 'tt4 pass;q'
+    #     sys161 -X kernel 'p bin/true;q'
+    #     sys161 -X kernel 'p testbin/add 1 2;q'
+    #     sys161 -X kernel 'p testbin/argtest foo bars;q'
+    #     sys161 -X kernel 'p testbin/palin;q'
+    #   working-directory: os161-base-2.0.3/kern/compile/GENERIC-OPT
+# Be careful about re-running `bmake install` from a different directory of the form `os161-base-2.0.3/kern/compile/*`.
