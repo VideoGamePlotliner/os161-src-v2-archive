@@ -8,6 +8,9 @@ on: push
 
 jobs:
   build-all:
+    permissions:
+      contents: read
+      pull-requests: write
 
     runs-on: ubuntu-latest
 
